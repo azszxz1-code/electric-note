@@ -1,0 +1,6 @@
+# 전기노트 1분 — robots.txt
+# 배포 주소: https://azszxz1-code.github.io/electric-note/
+User-agent: *
+Allow: /
+
+Sitemap: https://azszxz1-code.github.io/electric-note/sitemap.xml
