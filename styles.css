@@ -427,35 +427,50 @@ main {
 
 /* ---------------------------------- 과목 탭 ---------------------------------- */
 .subject-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 8px;
+  padding: 2px;
   margin: 0 -2px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
 
-.subject-tabs::-webkit-scrollbar {
-  display: none;
+@media (min-width: 520px) {
+  .subject-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .subject-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .tab {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
-  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
   cursor: pointer;
-  white-space: nowrap;
   transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   -webkit-tap-highlight-color: transparent;
+}
+
+.tab-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .tab-name {
@@ -574,19 +589,13 @@ main {
 /* ---------------------------------- Day 바로가기 ---------------------------------- */
 .day-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
   padding: 2px 2px 10px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.day-nav::-webkit-scrollbar {
-  display: none;
 }
 
 .day-chip {
-  flex: none;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
