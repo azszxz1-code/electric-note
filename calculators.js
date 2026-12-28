@@ -443,14 +443,18 @@
   }
 
   /* ------------------------------ 모드 전환 ------------------------------ */
+  var MODE_ORDER = ["notes", "calc", "mock"];
+
   function setMode(mode, opts) {
     opts = opts || {};
-    var isCalc = mode === "calc";
-    currentMode = isCalc ? "calc" : "notes";
+    if (mode !== "calc" && mode !== "mock") mode = "notes";
+    currentMode = mode;
     var notesMode = $("notesMode");
     var calcSection = $("calculators");
-    if (notesMode) notesMode.hidden = isCalc;
-    if (calcSection) calcSection.hidden = !isCalc;
+    var mockSection = $("mock");
+    if (notesMode) notesMode.hidden = mode !== "notes";
+    if (calcSection) calcSection.hidden = mode !== "calc";
+    if (mockSection) mockSection.hidden = mode !== "mock";
     each(".mode-tab[data-mode]", function (b) {
       var selected = b.getAttribute("data-mode") === currentMode;
       b.setAttribute("aria-selected", selected ? "true" : "false");
@@ -1047,6 +1051,9 @@
       setMode("calc");
       activateCalc(name, { recalc: true });
       scrollToId(hash);
+    } else if (hash === "mock") {
+      setMode("mock");
+      scrollToId("modeBar");
     } else if (hash === "notes") {
       setMode("notes");
       scrollToId("modeBar");
@@ -1066,6 +1073,9 @@
         if (mode === "calc") {
           setMode("calc", { hash: "#calculators", scrollTo: "modeBar" });
           updateVdrop();
+        } else if (mode === "mock") {
+          setMode("mock", { hash: "#mock", scrollTo: "modeBar" });
+          if (typeof window !== "undefined" && window.ElectricMock && typeof window.ElectricMock.refresh === "function") window.ElectricMock.refresh();
         } else {
           setMode("notes", { hash: "#notes", scrollTo: "modeBar" });
         }
@@ -1083,7 +1093,9 @@
       on(bar, "keydown", function (e) {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         e.preventDefault();
-        var next = currentMode === "calc" ? "notes" : "calc";
+        var idx = MODE_ORDER.indexOf(currentMode);
+        var step = e.key === "ArrowRight" ? 1 : MODE_ORDER.length - 1;
+        var next = MODE_ORDER[(idx + step) % MODE_ORDER.length];
         var btn = bar.querySelector('.mode-tab[data-mode="' + next + '"]');
         if (btn) {
           btn.click();
@@ -1112,9 +1124,11 @@
         e.preventDefault();
         var mode = a.getAttribute("data-nav-mode");
         if (id === "calculators" || id.indexOf("calc-") === 0) mode = "calc";
+        else if (id === "mock") mode = "mock";
         else if (id === "notes" || id === "random-quiz") mode = "notes";
         if (mode) {
-          setMode(mode, { hash: "#" + id, scrollTo: id === "calculators" || id === "notes" ? "modeBar" : id });
+          setMode(mode, { hash: "#" + id, scrollTo: id === "calculators" || id === "notes" || id === "mock" ? "modeBar" : id });
+          if (mode === "mock" && typeof window !== "undefined" && window.ElectricMock && typeof window.ElectricMock.refresh === "function") window.ElectricMock.refresh();
         } else {
           scrollToId(id);
           setHash("#" + id);
@@ -1141,6 +1155,11 @@
       var deepTarget = hash === "calculators" ? "modeBar" : hash;
       window.setTimeout(function () {
         scrollToId(deepTarget);
+      }, 60);
+    } else if (hash === "mock") {
+      setMode("mock");
+      window.setTimeout(function () {
+        scrollToId("modeBar");
       }, 60);
     }
 

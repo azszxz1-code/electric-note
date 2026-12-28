@@ -28,8 +28,10 @@
 | `data-machines.js` | 전기기기 Day 1~10. |
 | `data-kec.js` | KEC(전기설비기술기준·한국전기설비규정) Day 1~10 — 현행 KEC 기준 숫자·문장. |
 | `app.js` | 과목 탭 · Day 바로가기 · O/X 즉시 채점/해설 · 전체 랜덤 O/X 퀴즈 · 학습 기록 렌더링. |
-| `calculators.js` | **무료 실무 계산기 4종**(KEC 전압강하 · 전선 허용전류/차단기 용량 · 역률 개선 콘덴서 · 단락전류/%Z)의 순수 계산 함수와 화면 바인딩, 암기 노트 ↔ 실무 계산기 보기 전환. 외부 라이브러리 없음. |
-| `preview-single.html` | **미리보기용 단일 파일**(CSS·데이터 7개 파일·`calculators.js`·`app.js` 인라인). 폰이나 PC에서 파일 하나만 열어 바로 확인할 때 사용. 배포에는 쓰지 마세요. |
+| `calculators.js` | **무료 실무 계산기 4종**(KEC 전압강하 · 전선 허용전류/차단기 용량 · 역률 개선 콘덴서 · 단락전류/%Z)의 순수 계산 함수와 화면 바인딩, 암기 노트 ↔ 실무 계산기 ↔ 실전 모의고사 보기 전환. 외부 라이브러리 없음. |
+| `data-mock-120.js` | **실전 모의고사 120제** 데이터 (`window.ElectricMock120`) — 6과목 × 20문항, 4지선다, 문항별 유형 태그·정답(1~4)·한 줄 해설. `ai-pipeline/products/electrician-mock-120/build/build_data.py`에서 자동 생성(계산 검산·정답 균등 배치 포함). |
+| `mock.js` | 실전 모의고사 탭 로직 — 과목별 20제 / 전체 랜덤 20제, 보기 선택 즉시 채점·해설, 결과 화면(점수·과락 여부·과목별 정답·오답 다시 풀기), `localStorage` 진행 저장·이어서 풀기. |
+| `preview-single.html` | **미리보기용 단일 파일**(CSS·데이터 8개 파일·`calculators.js`·`mock.js`·`app.js` 인라인). 폰이나 PC에서 파일 하나만 열어 바로 확인할 때 사용. 배포에는 쓰지 마세요. |
 | `sitemap.xml` | 검색엔진 사이트맵. |
 | `robots.txt` | 수집 허용 + 사이트맵 경로. |
 | `og-image.png` | Open Graph / Twitter 공유 카드 이미지(1200×630, 6과목 66장 132문항). |
@@ -142,7 +144,7 @@
 ### (2) 새 과목 콘텐츠 추가
 
 - `EN.subjects`에 `{ id, name, blurb }`를 추가하고, 새 `data-과목.js`에서 `ElectricNotes.registerDays([ ... ])`를 호출한 뒤 `index.html`의 `app.js` 스크립트 **앞에** `<script src="data-과목.js" defer></script>` 한 줄을 추가합니다. (defer 스크립트는 적힌 순서대로 실행됩니다.)
-- 현재 로드 순서: `data.js` → `data-circuit-extra.js` → `data-control.js` → `data-em.js` → `data-power.js` → `data-machines.js` → `data-kec.js` → `calculators.js` → `app.js`
+- 현재 로드 순서: `data.js` → `data-circuit-extra.js` → `data-control.js` → `data-em.js` → `data-power.js` → `data-machines.js` → `data-kec.js` → `data-mock-120.js` → `calculators.js` → `mock.js` → `app.js`
 
 ### (3) 한눈에 보는 자동 반영 항목
 
@@ -208,6 +210,9 @@
 - **학습 기록**: `localStorage` 키 `electrician-notes-v1`에 O/X 답안과 랜덤 퀴즈 최고 기록을 저장합니다. ‘기록 초기화’ 버튼(진행률 옆)으로 지울 수 있습니다.
 - **개인정보**: 사이트 어디에도 운영자 개인정보(이름·이메일·직장·주소·전화번호)를 넣지 않았습니다. 하단 ‘현장 엔지니어 도구’ 3개 카드와 계산기 결과 아래 ‘필드테크랩 추천 자료’ 4개 카드는 판매 페이지(`groble.im`)로 나가는 외부 링크이며 `rel="sponsored noopener noreferrer"`가 붙어 있습니다.
 - **실무 계산기**: `calculators.js`의 순수 함수(`voltageDrop`, `ampacityBreaker`, `pfCorrection`, `shortCircuit`)는 `window.ElectricCalcs`로 노출되어 `_qa/qa_calc.py`에서 손계산 대조 단위 테스트를 거칩니다. 계산기 모드에서는 `#notesMode`(암기 노트·랜덤 퀴즈)를 숨기고 `#calculators`를 보여 주며, 상단 내비게이션·히어로 버튼·보기 전환 탭이 같은 `setMode()`를 씁니다.
+- **실전 모의고사 (v4, 2026-12-28)**: 보기 전환 탭에 `📝 실전 모의고사 120제`(세 번째 모드 `mock`)를 추가했습니다. `data-mock-120.js`의 6과목 × 20문항(문항당 5점, 100점 만점)을 **과목별 20제**로 풀거나 120제에서 무작위로 뽑은 **전체 랜덤 20제**로 풀 수 있습니다. 보기를 고르면 즉시 채점·해설이 열리고, 결과 화면에서 점수·과락(과목별 40점 = 8문항 미만) 여부·과목별 정답·틀린 문항 해설을 보여 주며 **오답 다시 풀기**·다시 도전·처음으로가 있습니다. 진행 중인 답안과 최고 기록은 `localStorage` 키 `electrician-mock-v1`에만 저장되고, 새로고침 후 ‘이어서 풀기’로 복원됩니다. 새 120제 해설집 PDF의 판매 링크는 아직 미등록이라 `#mock` 하단에 **비공개 안내 카드(`.mock-cta`, 링크 없음)**로만 자리를 잡아 두었습니다. (공개 사이트 반영·판매 등록은 대표 승인 후 진행)
+- **모의고사 데이터 검증**: 문항 원본은 `ai-pipeline/products/electrician-mock-120/build/mock120_source.py`이고, `build_data.py`가 ① 계산형 54문항 수식 검산 ② 과목별 정답 1~4번 각 5문항 균등 배치 ③ 스키마·중복·개인정보 점검을 거친 뒤 `data-mock-120.js`를 만듭니다. QA는 `_qa/qa_mock.py`(모바일 390×844 / 데스크톱 1280×800, 콘솔 에러 0, 채점·오답·탭 전환·이어 풀기·회귀)로 수행하고 결과는 `_qa/qa_mock_results.json`에 남습니다.
+- **모의고사 QA 스크린샷**: `_qa/mock-mobile-home.png`, `_qa/mock-mobile-quiz.png`, `_qa/mock-desktop.png` (그 외 `_qa/mock-mobile-result.png`, `_qa/mock-desktop-quiz.png`).
 
 ---
 
@@ -216,3 +221,4 @@
 - 2026-12-25: 최초 초안 제작 — 회로이론 Day 1~10, O/X 20문항, 랜덤 퀴즈, 학습 기록, 과목 탭(제어공학·전기자기학·전력공학·전기기기 예정), 광고 자리 placeholder, OG 이미지, sitemap/robots, README.
 - 2026-12-25 (v2): 전과목 확장 — 회로이론 Day 11~16 추가, 제어공학·전기자기학·전력공학·전기기기·KEC 각 Day 1~10 추가(총 6과목 66장, O/X 132문항). 과목 탭 6개 그리드·Day 칩 줄바꿈 반응형 정리, 히어로·메타·OG 이미지 갱신, `preview-single.html` 재빌드, README 갱신.
 - 2026-12-26 (v3): **무료 실무 계산기 4종 추가** — `calculators.js` 신규(KEC 전압강하 · 전선 허용전류/차단기 용량 · 역률 개선 콘덴서 · 단락전류/%Z), `암기 노트 ↔ 실무 계산기` 보기 전환 탭·상단 내비게이션 정리, 계산 결과 아래 광고 자리(`.ad-calc`)와 그로블 링크(66장 PDF·키트 1~3호) 배치, 메타·sitemap·README 갱신, `preview-single.html` 재빌드. (2026-12-26 공개 배포 완료)
+- 2026-12-28 (v4): **실전 모의고사 120제(4지선다) 추가** — `data-mock-120.js`(6과목 × 20제, 빈출 변형·계산 검산·정답 1~4 균등 배치)와 `mock.js`(과목별 20제 / 전체 랜덤 20제, 즉시 채점·해설, 점수·과락 표시, 오답 다시 풀기, `localStorage` 진행 저장·이어서 풀기) 신규. 보기 전환 탭 3개(암기 노트·실무 계산기·실전 모의고사), 상단 내비·히어로·딥링크(`#mock`) 추가. 120제 해설집 PDF 판매 링크 자리(비공개) 추가. `_qa/qa_mock.py` 99/99 통과·기존 QA(qa_v2 83/83, qa_calc 148/148) 회귀 통과, `preview-single.html` 재빌드. (로컬 제작·QA 완료 · 공개 배포는 승인 후)
